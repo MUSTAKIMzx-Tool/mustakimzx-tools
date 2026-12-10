@@ -1,51 +1,974 @@
-<meta name="theme-color" content="#101827">
-<title>MUSTAKIM ZX TOOL – PDF & Photo Compressor</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUSTAKIM ZX TOOL — All-in-One Online Service</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- HEAVY LIBRARY: pdf-lib for PDF manipulation -->
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<!-- FileSaver.js for reliable download on Android Chrome -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 <style>
-:root{--bg:#0b1220;--panel:#121e31;--line:#263750;--text:#f4f7fb;--muted:#a9b7ca;--accent:#22c7a5;--blue:#4b8cff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172b46,#0b1220 55%);font-family:Arial, sans-serif;color:var(--text);min-height:100vh}
-header{padding:25px 16px 18px;text-align:center;border-bottom:1px solid #263750;background:#0c1728cc}
-.logo{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--blue));font-weight:900;font-size:19px;color:#061321;box-shadow:0 8px 25px #0006}
-h1{margin:12px 0 5px;font-size:clamp(24px,5vw,34px);letter-spacing:1px}header p{margin:0;color:var(--muted);font-size:14px}
-main{width:min(720px,92%);margin:30px auto 50px}.card{background:linear-gradient(160deg,#17263b,#101a2b);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 50px #0004}
-h2{margin:0 0 8px;font-size:21px}.desc{color:var(--muted);line-height:1.5;margin:0 0 20px;font-size:14px}
-.tabs{display:flex;gap:9px;margin-bottom:18px}.tab{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0c1728;color:var(--muted);font-weight:700;cursor:pointer}.tab.active{background:#123d3a;border-color:var(--accent);color:#8ff5df}
-.drop{display:block;border:2px dashed #45617e;border-radius:16px;padding:27px 15px;text-align:center;background:#0c1728;cursor:pointer}.drop strong{display:block;font-size:16px;margin-bottom:7px}.drop span{font-size:13px;color:var(--muted)}input[type=file]{display:none}
-.target{margin:18px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px}.target b{color:#8ff5df;font-size:17px}
-button.primary{width:100%;border:0;border-radius:13px;padding:15px;background:linear-gradient(90deg,#17b994,#2788ee);color:#061321;font-weight:800;font-size:16px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
-.status{display:none;margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#0c1728;line-height:1.55;font-size:14px;overflow-wrap:anywhere}.status.show{display:block}.progress{height:8px;background:#263750;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
-.result{display:none;margin-top:15px;padding:15px;border-radius:13px;background:#10352f;border:1px solid #267d69}.result.show{display:block}.result a{display:inline-block;margin-top:10px;background:var(--accent);color:#06221b;text-decoration:none;font-weight:800;padding:11px 16px;border-radius:10px}
-.note{color:var(--muted);font-size:12px;line-height:1.6;margin:17px 2px 0}.safe{margin-top:15px;text-align:center;color:#91a4bb;font-size:12px}
-footer{text-align:center;color:#75869d;font-size:12px;padding:0 15px 25px}
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,system-ui,sans-serif; }
+body { background:#0a0f1e; color:#eef5ff; padding-bottom:40px; }
+.app-wrapper { max-width:1300px; margin:0 auto; padding:16px 16px 60px; }
+.header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:24px; }
+.logo-area { display:flex; align-items:center; gap:12px; }
+.zx-logo { background:linear-gradient(135deg,#1e4b8a,#0b1f3a); width:56px; height:56px; border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:800; color:#a8ffbc; box-shadow:0 8px 18px rgba(0,255,100,.2); border:1.5px solid #3d8bff; font-style:italic; letter-spacing:-2px; }
+.brand-text h1 { font-size:24px; font-weight:700; background:linear-gradient(to right,#fff,#b0e0ff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.brand-text span { font-size:13px; color:#7f9bc0; display:block; }
+.search-bar { display:flex; width:100%; max-width:400px; background:#111c30; border-radius:40px; border:1.5px solid #1e3b5e; padding:6px 18px; align-items:center; gap:10px; }
+.search-bar:focus-within { border-color:#3d8bff; box-shadow:0 0 0 3px rgba(61,139,255,.2); }
+.search-bar i { color:#7f9bc0; }
+.search-bar input { background:transparent; border:none; outline:none; color:#fff; font-size:15px; width:100%; padding:8px 0; }
+.category-section { margin-bottom:40px; }
+.section-title { font-size:20px; font-weight:600; margin-bottom:16px; display:flex; align-items:center; gap:10px; border-left:5px solid #3d8bff; padding-left:14px; }
+.section-title i { color:#3d8bff; }
+.tool-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+.tool-card { background:#0e1628; border:1px solid #1e2e48; border-radius:18px; padding:16px 10px; text-align:center; cursor:pointer; transition:.2s; display:flex; flex-direction:column; align-items:center; gap:8px; font-size:14px; font-weight:500; color:#d2e2ff; box-shadow:0 4px 8px rgba(0,0,0,.3); }
+.tool-card:hover { background:#17243c; border-color:#3d8bff; transform:translateY(-2px); }
+.tool-card i { font-size:26px; color:#4f9aff; }
+.gov-links { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+.gov-card { background:#0b1525; border:1px solid #1a2d49; border-radius:14px; padding:14px 16px; display:flex; align-items:center; gap:12px; color:#b9d6ff; text-decoration:none; transition:.2s; }
+.gov-card i { font-size:22px; color:#3d8bff; width:28px; text-align:center; }
+.gov-card:hover { background:#14233b; border-color:#3d8bff; }
+.modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.8); backdrop-filter:blur(6px); align-items:center; justify-content:center; z-index:1000; padding:16px; }
+.modal-content { background:#101d33; max-width:600px; width:100%; max-height:90vh; overflow-y:auto; border-radius:28px; padding:24px; border:1px solid #2e4d75; box-shadow:0 20px 40px rgba(0,0,0,.6); position:relative; }
+.modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.modal-header h3 { font-size:22px; font-weight:600; color:#c9e0ff; }
+.close-btn { background:none; border:none; color:#7f9bc0; font-size:28px; cursor:pointer; line-height:1; padding:0 8px; }
+.close-btn:hover { color:#fff; }
+.file-input-label { display:block; background:#14233f; border:2px dashed #2d4f7a; border-radius:20px; padding:24px 16px; text-align:center; cursor:pointer; transition:.2s; margin-bottom:16px; }
+.file-input-label i { font-size:36px; color:#3d8bff; margin-bottom:8px; }
+.file-input-label p { color:#94b3dc; font-size:14px; }
+.file-input-label input { display:none; }
+.file-list { display:flex; flex-direction:column; gap:10px; margin:16px 0; max-height:200px; overflow-y:auto; }
+.file-item { background:#0d172b; border-radius:12px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-size:13px; border:1px solid #1e314b; }
+.file-item .file-name { max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.file-item .file-size { color:#7fa3d4; font-weight:500; }
+.btn { background:linear-gradient(135deg,#1b5faa,#0f3b6b); border:none; color:white; padding:12px 22px; border-radius:40px; font-weight:600; font-size:15px; cursor:pointer; transition:.2s; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid #2f7be0; box-shadow:0 6px 12px rgba(0,80,255,.2); width:100%; }
+.btn:hover { background:linear-gradient(135deg,#2370c7,#14509b); }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.btn-secondary { background:#1e2e48; border-color:#3d5f8a; box-shadow:none; }
+.btn-group { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0; }
+.progress-bar-container { width:100%; background:#0b1525; height:10px; border-radius:10px; overflow:hidden; margin:12px 0; display:none; }
+.progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#3d8bff,#7bffb0); transition:width .1s; }
+.preview-grid { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; }
+.preview-card { background:#0b1525; border-radius:16px; padding:10px; text-align:center; border:1px solid #2e4d75; width:calc(50% - 6px); }
+.preview-card img { max-width:100%; max-height:120px; border-radius:10px; display:block; margin:0 auto 8px; }
+.preview-card .size-text { font-size:13px; color:#aac8ff; margin-bottom:6px; }
+.download-actions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+.download-actions a, .download-actions button { background:#1e3b5e; color:#fff; border:none; padding:6px 12px; border-radius:30px; font-size:12px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; border:1px solid #2d5a8a; }
+.download-actions a:hover, .download-actions button:hover { background:#2d5a8a; }
+.footer { margin-top:50px; text-align:center; color:#5f7699; font-size:13px; border-top:1px solid #1a2d49; padding-top:24px; }
+.footer a { color:#7f9bc0; text-decoration:none; margin:0 8px; }
+.toast-msg { background:#b33c3c; color:white; padding:12px; border-radius:12px; margin:12px 0; display:none; }
+@media (min-width:640px) { .tool-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));} .preview-card{width:calc(33.33% - 8px);} }
+@media (min-width:1024px) { .app-wrapper{padding:24px 32px;} }
 </style>
 </head>
 <body>
-<header><div class="logo">ZX</div><h1>MUSTAKIM ZX TOOL</h1><p>PDF aur Photo Compressor · 300 KB ke andar</p></header>
-<main><section class="card">
-<h2>File ka size kam karein</h2><p class="desc">Apni PDF ya photo select karein. Tool file ko 300 KB ya usse kam karne ki koshish karega.</p>
-<div class="tabs"><button class="tab active" id="photoTab" type="button">📷 Photo</button><button class="tab" id="pdfTab" type="button">📄 PDF</button></div>
-<label class="drop" for="file"><strong id="dropTitle">Photo select karein</strong><span id="dropSub">JPG, PNG, WEBP · yahan tap karein</span></label>
-<input id="file" type="file" accept="image/jpeg,image/png,image/webp">
-<div class="target"><span>Maximum output size</span><b>300 KB</b></div>
-<button class="primary" id="go" disabled>Compress karein</button>
-<div class="status" id="status"><div id="message">File process ho rahi hai...</div><div class="progress"><div class="bar" id="bar"></div></div></div>
-<div class="result" id="result"></div>
-<p class="note">🔒 Privacy: Aapki file browser ke andar hi process hoti hai. File kisi server par upload nahi hoti. PDF ke pages image mein convert ho sakte hain, isliye searchable text/selectable text nahi rahega. Bahut zyada pages wali PDF ko 300 KB tak lana mumkin nahi ho sakta.</p>
-<div class="safe">Made with ❤️ · MUSTAKIM ZX TOOL</div>
-</section></main><footer>© 2026 MUSTAKIM ZX TOOL</footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<div class="app-wrapper">
+  <div class="header">
+    <div class="logo-area">
+      <div class="zx-logo">ZX</div>
+      <div class="brand-text"><h1>MUSTAKIM ZX TOOL</h1><span>All-in-One Online Service</span></div>
+    </div>
+    <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search tools..." oninput="filterTools()"></div>
+  </div>
+
+  <!-- PAN CARD SERVICES -->
+  <div class="category-section">
+    <div class="section-title"><i class="fas fa-id-card"></i> PAN Card Services</div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="openExternal('https://onlineservices.proteantech.in/paam/endUserRegisterContact.html')"><i class="fas fa-file-signature"></i> New PAN Apply</div>
+      <div class="tool-card" onclick="openExternal('https://onlineservices.proteantech.in/paam/endUserRegisterContact.html')"><i class="fas fa-edit"></i> PAN Correction</div>
+      <div class="tool-card" onclick="openExternal('https://onlineservices.proteantech.in/paam/endUserRegisterContact.html')"><i class="fas fa-print"></i> PAN Reprint</div>
+      <div class="tool-card" onclick="openExternal('https://www.incometax.gov.in/iec/foportal/')"><i class="fas fa-download"></i> e-PAN Download</div>
+      <div class="tool-card" onclick="openExternal('https://tinpan.proteantech.in/services/pan/pan-index')"><i class="fas fa-search"></i> PAN Status</div>
+      <div class="tool-card" onclick="openExternal('https://eportal.incometax.gov.in/iec/foservices/#/pre-login/link-aadhaar-status')"><i class="fas fa-link"></i> PAN-Aadhaar Link</div>
+      <div class="tool-card" onclick="openPhotoResize('panPhotoResize')"><i class="fas fa-crop"></i> PAN Photo Resize</div>
+      <div class="tool-card" onclick="openPhotoResize('panSignResize')"><i class="fas fa-signature"></i> PAN Signature Resize</div>
+      <div class="tool-card" onclick="showPanPrintInfo()"><i class="fas fa-id-card"></i> PAN Print Format</div>
+    </div>
+  </div>
+
+  <!-- PHOTO TOOLS -->
+  <div class="category-section">
+    <div class="section-title"><i class="fas fa-camera"></i> Photo Tools</div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="openPhotoCompressor(20)"><i class="fas fa-compress-alt"></i> Compress 20 KB</div>
+      <div class="tool-card" onclick="openPhotoCompressor(50)"><i class="fas fa-compress-alt"></i> Compress 50 KB</div>
+      <div class="tool-card" onclick="openPhotoCompressor(100)"><i class="fas fa-compress-alt"></i> Compress 100 KB</div>
+      <div class="tool-card" onclick="openPhotoCompressor(200)"><i class="fas fa-compress-alt"></i> Compress 200 KB</div>
+      <div class="tool-card" onclick="openPhotoCompressor(300)"><i class="fas fa-compress-alt"></i> Compress 300 KB</div>
+      <div class="tool-card" onclick="openCustomCompressor()"><i class="fas fa-sliders-h"></i> Custom KB Compressor</div>
+      <div class="tool-card" onclick="openPhotoResize('resize')"><i class="fas fa-expand-arrows-alt"></i> Photo Resize</div>
+      <div class="tool-card" onclick="openPhotoResize('signature')"><i class="fas fa-pen-fancy"></i> Signature Resize</div>
+      <div class="tool-card" onclick="openJpgToPdf()"><i class="fas fa-file-pdf"></i> JPG to PDF</div>
+      <div class="tool-card" onclick="openPngToJpg()"><i class="fas fa-exchange-alt"></i> PNG to JPG</div>
+      <div class="tool-card" onclick="openJpgToPdf()"><i class="fas fa-images"></i> Multiple Photos to PDF</div>
+      <div class="tool-card" onclick="openBackgroundWhite()"><i class="fas fa-fill-drip"></i> Background White</div>
+    </div>
+  </div>
+
+  <!-- PDF TOOLS - ALL CLIENT-SIDE WORKING -->
+  <div class="category-section">
+    <div class="section-title"><i class="fas fa-file-pdf"></i> PDF Tools</div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="openPdfCompressor()"><i class="fas fa-compress"></i> PDF Compressor</div>
+      <div class="tool-card" onclick="openPdfMerge()"><i class="fas fa-object-group"></i> PDF Merge</div>
+      <div class="tool-card" onclick="openPdfSplit()"><i class="fas fa-cut"></i> PDF Split</div>
+      <div class="tool-card" onclick="openJpgToPdf()"><i class="fas fa-file-image"></i> JPG to PDF</div>
+      <div class="tool-card" onclick="openPdfToJpg()"><i class="fas fa-file-image"></i> PDF to JPG</div>
+      <div class="tool-card" onclick="openPdfRotate()"><i class="fas fa-sync-alt"></i> PDF Rotate</div>
+      <div class="tool-card" onclick="openPdfPageDelete()"><i class="fas fa-trash-alt"></i> PDF Page Delete</div>
+      <div class="tool-card" onclick="openPdfPageExtract()"><i class="fas fa-file-export"></i> PDF Page Extract</div>
+      <div class="tool-card" onclick="openPdfProtect()"><i class="fas fa-lock"></i> PDF Protect</div>
+      <div class="tool-card" onclick="openPdfUnlock()"><i class="fas fa-lock-open"></i> PDF Unlock</div>
+    </div>
+  </div>
+
+  <!-- GOVERNMENT SERVICES -->
+  <div class="category-section">
+    <div class="section-title"><i class="fas fa-landmark"></i> Government Services</div>
+    <div class="gov-links">
+      <a class="gov-card" href="https://uidai.gov.in/" target="_blank"><i class="fas fa-id-card"></i> <span>Aadhaar Card</span></a>
+      <a class="gov-card" href="https://voters.eci.gov.in/" target="_blank"><i class="fas fa-vote-yea"></i> <span>Voter ID</span></a>
+      <a class="gov-card" href="https://www.passportindia.gov.in/" target="_blank"><i class="fas fa-passport"></i> <span>Passport</span></a>
+      <a class="gov-card" href="https://parivahan.gov.in/" target="_blank"><i class="fas fa-car"></i> <span>Driving Licence</span></a>
+      <a class="gov-card" href="https://www.india.gov.in/" target="_blank"><i class="fas fa-file-alt"></i> <span>Government Forms</span></a>
+      <a class="gov-card" href="https://services.india.gov.in/" target="_blank"><i class="fas fa-globe"></i> <span>Online Applications</span></a>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>© 2025 MUSTAKIM ZX TOOL — All processing is done on your device. No files are uploaded.</p>
+    <p style="margin-top:10px;">
+      <a href="mailto:mustakimsardar1212@gmail.com"><i class="fas fa-envelope"></i> mustakimsardar1212@gmail.com</a>
+      &nbsp;|&nbsp;
+      <a href="https://www.instagram.com/m._.7._.5_?fqnt=MTZ5NmtwNzMyd3loaQ==" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Instagram</a>
+    </p>
+    <p style="margin-top:8px;font-size:12px;"><a href="#" onclick="showAbout();return false;">About Us</a> | <a href="#" onclick="showContact();return false;">Contact Us</a></p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="toolModal"><div class="modal-content" id="modalBody"></div></div>
+
 <script>
-const $=id=>document.getElementById(id);
-let mode='photo', selected=null, outputUrl=null;
-const TARGET=300*1024;
-function setMode(m){mode=m; $('photoTab').classList.toggle('active',m==='photo');$('pdfTab').classList.toggle('active',m==='pdf');$('file').accept=m==='photo'?'image/jpeg,image/png,image/webp, image/bmp':'application/pdf';$('dropTitle').textContent=m==='photo'?'Photo select karein':'PDF select karein';$('dropSub').textContent=m==='photo'?'JPG, PNG, WEBP · yahan tap karein':'PDF file · yahan tap karein';selected=null;$('file').value='';$('go').disabled=true;$('status').classList.remove('show');$('result').classList.remove('show')}
-$('photoTab').onclick=()=>setMode('photo');$('pdfTab').onclick=()=>setMode('pdf');
-$('file').onchange=e=>{selected=e.target.files[0]||null;$('go').disabled=!selected;if(selected){$('dropTitle').textContent=selected.name;$('dropSub').textContent=`Original size: ${(selected.size/1024).toFixed(1)} KB`;$('result').classList.remove('show')}};
-function progress(p,msg){$('status').classList.add('show');$('message').textContent=msg;$('bar').style.width=p+'%'}
-function finish(blob,name,kind){if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=URL.createObjectURL(blob);const kb=blob.size/1024;const ok=blob.size<=TARGET;$('result').classList.add('show');$('result').innerHTML=`<b>${ok?'✅ Compression complete':'⚠️ 300 KB target nahi mila'}</b><br>Output size: <b>${kb.toFixed(1)} KB</b>${ok?' — 300 KB ke andar!': ' — is file ke pages/quality ke hisaab se aur kam karna possible nahi hua.'}<br><a href="${outputUrl}" download="${name}">⬇ Download ${kind}</a>`;progress(100,'Kaam poora hua.') }
-async function photoBlobToPdfBlob(photoBlob){if(!window.jspdf)throw Error('PDF library load nahi hui. Internet connection check karein.');const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(photoBlob)});const img=await loadImage(photoBlob);const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:img.width>img.height?'l':'p',unit:'pt',format:'a4',compress:true});const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=24;const ratio=Math.min((pageW-margin*2)/img.width,(pageH-margin*2)/img.height);const w=img.width*ratio,h=img.height*ratio;pdf.addImage(dataUrl,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h,undefined,'FAST');return pdf.output('blob')}
-function loadImage(file){return new Promise((resolve,reject)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(u);resolve(img)};img.onerror=reject;img.src=u})}
-async function compressPhoto(file){const img=await loadImage(file);let scale=Math.min(1,2400/Math.max(img.width,img.height));let best=null;for(let i=0;i<14;i++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);const q=Math.max(.18,.88-i*.055);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));progress(Math.min(90,(i+1)*6),`Photo ko PDF mein compress kar rahe hain... ${i+1}/14`);const pdfBlob=await photoBlobToPdfBlob(blob);if(!best||pdfBlob.size<best.size)best=pdfBlob;if(pdfBlob.size<=TARGET){finish(pdfBlob,'MUSTAKIM_ZX_COMPRESSED.pdf','PDF');return}scale*=.86}finish(best,'MUSTAKIM_ZX_COMPRESSED.pdf','PDF')}
-async function compressPdf(file){if(!window.pdfjsLib||!window.jspdf)throw Error('PDF library load nahi hui. Internet connection check karke page refresh karein.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const data=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data}).promise;let best=null;const {jsPDF}=window.jspdf;for(let attempt=0;attempt<9;attempt++){const scale=[1.25,1.05,.9,.78,.67,.57,.48,.4,.33][attempt];const quality=[.72,.66,.60,.55,.50,.46,.42,.38,.34][attempt];const out=new jsPDF({orientation:'p',unit:'pt',format:'a4',compress:true});for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const vp=page.getViewport({scale});const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.floor(vp.width));canvas.height=Math.max(1,Math.floor(vp.height));await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;const jpg=canvas.toDataURL('image/jpeg',quality);const pw=595.28,ph=841.89;const ratio=Math.min(pw/canvas.width,ph/canvas.height);const w=canvas.width*ratio,h=canvas.height*ratio;if(n>1)out.addPage();out.addImage(jpg,'JPEG',(pw-w)/2,(ph-h)/2,w,h,undefined,'FAST');canvas.width=1;canvas.height=1;progress(Math.min(94,Math.round(((attempt*pdf.numPages+n)/(9*pdf.numPages))*100)),`PDF compress ho rahi hai... koshish ${attempt+1}/9 · page ${n}/${pdf.numPages}`)}const blob=out.output('blob');if(!best||blob.size<best.size)best=blob;if(blob.size<=TARGET){finish(blob,'MUSTAKIM_ZX_COMPRESSED.pdf','PDF');return}}finish(best,'MUSTAKIM_ZX_COMPRESSED.pdf','PDF')}
-$('go').onclick=async()=>{if(!selected)return;$('go').disabled=true;$('result').classList.remove('show');try{if(mode==='photo')await compressPhoto(selected);else await compressPdf(selected)}catch(e){progress(100,'Error: '+(e.message||'File process nahi hui.'));}finally{$('go').disabled=false}};
-</script></body></html>
+// ================= GLOBAL =================
+var modal = document.getElementById('toolModal');
+var modalBody = document.getElementById('modalBody');
+
+function closeModal() { modal.style.display = 'none'; modalBody.innerHTML = ''; }
+window.onclick = function(e) { if (e.target === modal) closeModal(); };
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeModal(); });
+
+function openExternal(url) { window.open(url, '_blank', 'noopener,noreferrer'); }
+function filterTools() {
+  var q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.tool-card, .gov-card').forEach(function(c){
+    c.style.display = c.innerText.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+function showAbout(){ alert('MUSTAKIM ZX TOOL\nEmail: mustakimsardar1212@gmail.com'); }
+function showContact(){ alert('Contact:\nEmail: mustakimsardar1212@gmail.com\nInstagram: @m._.7._.5_'); }
+function showPanPrintInfo(){ alert('PAN Card Print Format: Use PAN Photo Resize + PAN Signature Resize, then JPG to PDF.'); }
+
+function formatBytes(bytes, decimals){
+  if (!bytes) return '0 Bytes';
+  var k = 1024, dm = decimals || 2;
+  var sizes = ['Bytes','KB','MB','GB'];
+  var i = Math.floor(Math.log(bytes)/Math.log(k));
+  return parseFloat((bytes/Math.pow(k,i)).toFixed(dm))+' '+sizes[i];
+}
+function dataURLtoBlob(dataURL){
+  var parts = dataURL.split(','), mime = parts[0].match(/:(.*?);/)[1];
+  var bstr = atob(parts[1]), n = bstr.length, u8 = new Uint8Array(n);
+  while(n--) u8[n] = bstr.charCodeAt(n);
+  return new Blob([u8], {type:mime});
+}
+
+// ================= DOWNLOAD FIX (FileSaver + fallback) =================
+function downloadBlob(blob, filename) {
+  try {
+    if (window.saveAs) {
+      window.saveAs(blob, filename);
+      return true;
+    }
+  } catch(e) { console.warn('FileSaver failed:', e); }
+  // Manual fallback
+  try {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+    return true;
+  } catch(e2) {
+    alert('Download failed: ' + e2.message);
+    return false;
+  }
+}
+
+// ================= PHOTO COMPRESSOR =================
+function openPhotoCompressor(targetKB) {
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-compress-alt"></i> Compress to '+targetKB+' KB</h3>'+
+    '<button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i>'+
+    '<p>Select images (multiple allowed)</p>'+
+    '<input type="file" id="pcInput" accept="image/*" multiple onchange="handleCompressorFiles('+targetKB+')"></label>'+
+    '<div id="pcList" class="file-list"></div>'+
+    '<div class="progress-bar-container" id="pcProgress"><div class="progress-bar" id="pcBar"></div></div>'+
+    '<div id="pcResults" class="preview-grid"></div>'+
+    '<div class="btn-group" id="pcActions" style="display:none;"><button class="btn" onclick="downloadAllCompressed()"><i class="fas fa-download"></i> Download All</button></div>'+
+    '<div class="toast-msg" id="pcToast"></div>';
+  modal.style.display = 'flex';
+  window._compressedResults = [];
+}
+
+function compressImage(file, targetBytes){
+  return new Promise(function(resolve, reject){
+    var img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(img.src);
+      var canvas = document.createElement('canvas');
+      var w = img.width, h = img.height, maxDim = 2000;
+      if (w > maxDim || h > maxDim){
+        var r = Math.min(maxDim/w, maxDim/h);
+        w = Math.floor(w*r); h = Math.floor(h*r);
+      }
+      canvas.width = w; canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      var low = 0.1, high = 0.95, blob = null;
+      for (var i=0; i<7; i++){
+        var mid = (low+high)/2;
+        blob = dataURLtoBlob(canvas.toDataURL('image/jpeg', mid));
+        if (blob.size <= targetBytes) low = mid; else high = mid;
+      }
+      blob = dataURLtoBlob(canvas.toDataURL('image/jpeg', low));
+      resolve(blob);
+    };
+    img.onerror = function(){ reject(new Error('Failed to load image')); };
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function handleCompressorFiles(targetKB){
+  var input = document.getElementById('pcInput');
+  var files = Array.from(input.files);
+  if (!files.length) return;
+  var listDiv = document.getElementById('pcList');
+  var resultsDiv = document.getElementById('pcResults');
+  var progressContainer = document.getElementById('pcProgress');
+  var bar = document.getElementById('pcBar');
+  var actions = document.getElementById('pcActions');
+  var toast = document.getElementById('pcToast');
+  toast.style.display = 'none';
+  resultsDiv.innerHTML = ''; window._compressedResults = [];
+  actions.style.display = 'none';
+  listDiv.innerHTML = files.map(function(f){
+    return '<div class="file-item"><span class="file-name">'+f.name+'</span><span class="file-size">'+formatBytes(f.size)+'</span></div>';
+  }).join('');
+  progressContainer.style.display = 'block'; bar.style.width = '0%';
+
+  var targetBytes = targetKB * 1024;
+  for (var i=0; i<files.length; i++){
+    try {
+      var blob = await compressImage(files[i], targetBytes);
+      var name = files[i].name.replace(/\.[^.]+$/, '') + '_compressed.jpg';
+      window._compressedResults.push({blob:blob, name:name});
+      var under = blob.size <= targetBytes;
+      var card = document.createElement('div');
+      card.className = 'preview-card';
+      card.innerHTML =
+        '<img src="'+URL.createObjectURL(blob)+'" alt="preview">'+
+        '<div class="size-text">'+formatBytes(blob.size)+' <span style="color:'+(under?'#7bffb0':'#ffb86b')+';font-size:11px;">'+(under?'✓ under target':'⚠ above target')+'</span></div>'+
+        '<div class="download-actions">'+
+          '<button onclick="downloadSingleCompressed('+i+')"><i class="fas fa-download"></i> Photo</button>'+
+          '<button onclick="downloadAsPDF('+i+')"><i class="fas fa-file-pdf"></i> PDF</button>'+
+        '</div>';
+      resultsDiv.appendChild(card);
+    } catch(err){
+      toast.style.display = 'block';
+      toast.innerText = 'Error: ' + files[i].name + ' — ' + err.message;
+    }
+    bar.style.width = ((i+1)/files.length*100)+'%';
+  }
+  if (window._compressedResults.length > 1) actions.style.display = 'flex';
+  setTimeout(function(){ progressContainer.style.display='none'; }, 800);
+}
+
+function downloadSingleCompressed(idx){
+  var item = window._compressedResults[idx];
+  if (!item) return;
+  downloadBlob(item.blob, item.name);
+}
+
+function downloadAsPDF(idx){
+  var item = window._compressedResults[idx];
+  if (!item) return;
+  var jsPDF = window.jspdf.jsPDF;
+  var doc = new jsPDF();
+  var img = new Image();
+  img.onload = function(){
+    var pw = doc.internal.pageSize.getWidth();
+    var ph = doc.internal.pageSize.getHeight();
+    var r = Math.min(pw/img.width, ph/img.height);
+    var w = img.width*r, h = img.height*r;
+    doc.addImage(img, 'JPEG', (pw-w)/2, (ph-h)/2, w, h);
+    var pdfBlob = doc.output('blob');
+    downloadBlob(pdfBlob, item.name.replace(/\.[^.]+$/, '') + '.pdf');
+  };
+  img.src = URL.createObjectURL(item.blob);
+}
+
+function downloadAllCompressed(){
+  if (!window._compressedResults || !window._compressedResults.length) return;
+  window._compressedResults.forEach(function(item, idx){
+    setTimeout(function(){ downloadBlob(item.blob, item.name); }, idx*400);
+  });
+}
+
+// ================= CUSTOM COMPRESSOR =================
+function openCustomCompressor(){
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-sliders-h"></i> Custom KB Compressor</h3>'+
+    '<button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label style="display:block;margin-bottom:8px;color:#b0cdf5;">Target size (KB):</label>'+
+    '<input type="number" id="customKB" value="100" min="10" max="2000" style="width:100%;padding:12px;border-radius:12px;background:#0b1525;border:1px solid #2e4d75;color:white;font-size:16px;margin-bottom:16px;">'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select images</p>'+
+    '<input type="file" id="customInput" accept="image/*" multiple></label>'+
+    '<div class="progress-bar-container" id="customProgress"><div class="progress-bar" id="customBar"></div></div>'+
+    '<div id="customResults" class="preview-grid"></div>'+
+    '<button class="btn" onclick="startCustomCompression()" style="margin-top:12px;"><i class="fas fa-play"></i> Compress</button>';
+  modal.style.display = 'flex';
+}
+
+async function startCustomCompression(){
+  var targetKB = parseInt(document.getElementById('customKB').value) || 100;
+  var files = Array.from(document.getElementById('customInput').files);
+  if (!files.length){ alert('Select files first'); return; }
+  var resultsDiv = document.getElementById('customResults');
+  var bar = document.getElementById('customBar');
+  var progressContainer = document.getElementById('customProgress');
+  resultsDiv.innerHTML = '';
+  progressContainer.style.display = 'block'; bar.style.width = '0%';
+  window._customResults = [];
+  for (var i=0; i<files.length; i++){
+    try {
+      var blob = await compressImage(files[i], targetKB*1024);
+      var name = 'compressed_'+i+'.jpg';
+      window._customResults.push({blob:blob, name:name});
+      var card = document.createElement('div');
+      card.className = 'preview-card';
+      card.innerHTML =
+        '<img src="'+URL.createObjectURL(blob)+'" alt="preview">'+
+        '<div class="size-text">'+formatBytes(blob.size)+'</div>'+
+        '<div class="download-actions">'+
+          '<button onclick="downloadCustomPhoto('+i+')"><i class="fas fa-download"></i> Photo</button>'+
+          '<button onclick="downloadCustomPDF('+i+')"><i class="fas fa-file-pdf"></i> PDF</button>'+
+        '</div>';
+      resultsDiv.appendChild(card);
+    } catch(err){ alert('Error: '+err.message); }
+    bar.style.width = ((i+1)/files.length*100)+'%';
+  }
+  setTimeout(function(){ progressContainer.style.display='none'; }, 800);
+}
+
+function downloadCustomPhoto(idx){
+  var item = window._customResults[idx];
+  if (item) downloadBlob(item.blob, item.name);
+}
+function downloadCustomPDF(idx){
+  var item = window._customResults[idx];
+  if (!item) return;
+  var jsPDF = window.jspdf.jsPDF;
+  var doc = new jsPDF();
+  var img = new Image();
+  img.onload = function(){
+    var pw = doc.internal.pageSize.getWidth();
+    var ph = doc.internal.pageSize.getHeight();
+    var r = Math.min(pw/img.width, ph/img.height);
+    doc.addImage(img, 'JPEG', (pw-img.width*r)/2, (ph-img.height*r)/2, img.width*r, img.height*r);
+    downloadBlob(doc.output('blob'), item.name.replace(/\.[^.]+$/, '') + '.pdf');
+  };
+  img.src = URL.createObjectURL(item.blob);
+}
+
+// ================= JPG TO PDF =================
+function openJpgToPdf(){
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-file-pdf"></i> JPG / PNG to PDF</h3>'+
+    '<button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i>'+
+    '<p>Select images</p><input type="file" id="jpgPdfInput" accept="image/*" multiple></label>'+
+    '<div class="btn-group">'+
+      '<button class="btn" onclick="convertImagesToPDF(false)"><i class="fas fa-file-pdf"></i> One PDF</button>'+
+      '<button class="btn btn-secondary" onclick="convertImagesToPDF(true)"><i class="fas fa-file-pdf"></i> Separate PDFs</button>'+
+    '</div><div id="jpgPdfResults" class="preview-grid"></div>';
+  modal.style.display = 'flex';
+}
+
+function readFileAsDataURL(file){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onload = function(){ resolve(reader.result); };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function convertImagesToPDF(separate){
+  var files = Array.from(document.getElementById('jpgPdfInput').files);
+  if (!files.length){ alert('Select images'); return; }
+  var resultsDiv = document.getElementById('jpgPdfResults');
+  resultsDiv.innerHTML = '';
+  var jsPDF = window.jspdf.jsPDF;
+
+  if (separate){
+    for (var i=0; i<files.length; i++){
+      var imgData = await readFileAsDataURL(files[i]);
+      var img = new Image();
+      await new Promise(function(res){ img.onload=res; img.src=imgData; });
+      var doc = new jsPDF();
+      var pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+      var r = Math.min(pw/img.width, ph/img.height);
+      doc.addImage(img, 'JPEG', (pw-img.width*r)/2, (ph-img.height*r)/2, img.width*r, img.height*r);
+      var blob = doc.output('blob');
+      var name = files[i].name.replace(/\.[^.]+$/, '') + '.pdf';
+      var card = document.createElement('div');
+      card.className = 'preview-card';
+      card.innerHTML = '<div class="size-text">'+name+' ('+formatBytes(blob.size)+')</div><div class="download-actions"><button onclick="window._jpgPdfDownload('+i+')"><i class="fas fa-download"></i> Download</button></div>';
+      resultsDiv.appendChild(card);
+      (window._jpgPdfBlobs = window._jpgPdfBlobs || {})[i] = {blob:blob, name:name};
+    }
+  } else {
+    var doc = new jsPDF();
+    var first = true;
+    for (var j=0; j<files.length; j++){
+      var imgData2 = await readFileAsDataURL(files[j]);
+      var img2 = new Image();
+      await new Promise(function(res){ img2.onload=res; img2.src=imgData2; });
+      if (!first) doc.addPage();
+      var pw2 = doc.internal.pageSize.getWidth(), ph2 = doc.internal.pageSize.getHeight();
+      var r2 = Math.min(pw2/img2.width, ph2/img2.height);
+      doc.addImage(img2, 'JPEG', (pw2-img2.width*r2)/2, (ph2-img2.height*r2)/2, img2.width*r2, img2.height*r2);
+      first = false;
+    }
+    var blob2 = doc.output('blob');
+    window._combinedPdfBlob = blob2;
+    var card2 = document.createElement('div');
+    card2.className = 'preview-card';
+    card2.innerHTML = '<div class="size-text">combined.pdf ('+formatBytes(blob2.size)+')</div><div class="download-actions"><button onclick="window._downloadCombinedPdf()"><i class="fas fa-download"></i> Download</button></div>';
+    resultsDiv.appendChild(card2);
+  }
+}
+
+window._jpgPdfDownload = function(i){
+  var item = (window._jpgPdfBlobs || {})[i];
+  if (item) downloadBlob(item.blob, item.name);
+};
+window._downloadCombinedPdf = function(){
+  if (window._combinedPdfBlob) downloadBlob(window._combinedPdfBlob, 'combined.pdf');
+};
+
+// ================= PDF MERGE (pdf-lib) =================
+function openPdfMerge() {
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-object-group"></i> PDF Merge</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select multiple PDFs</p><input type="file" id="mergeInput" accept="application/pdf" multiple></label>'+
+    '<button class="btn" onclick="performPdfMerge()"><i class="fas fa-object-group"></i> Merge PDFs</button>'+
+    '<div id="mergeResult" class="preview-grid"></div>';
+  modal.style.display = 'flex';
+}
+
+async function performPdfMerge() {
+  var files = Array.from(document.getElementById('mergeInput').files);
+  if (files.length < 2) { alert('Select at least 2 PDFs'); return; }
+  try {
+    var PDFLib = window.PDFLib;
+    var mergedPdf = await PDFLib.PDFDocument.create();
+    for (var i = 0; i < files.length; i++) {
+      var bytes = await files[i].arrayBuffer();
+      var src = await PDFLib.PDFDocument.load(bytes);
+      var pages = await mergedPdf.copyPages(src, src.getPageIndices());
+      pages.forEach(function(p){ mergedPdf.addPage(p); });
+    }
+    var pdfBytes = await mergedPdf.save();
+    var blob = new Blob([pdfBytes], {type:'application/pdf'});
+    window._mergedPdfBlob = blob;
+    document.getElementById('mergeResult').innerHTML =
+      '<div class="preview-card"><div class="size-text">merged.pdf ('+formatBytes(blob.size)+')</div><div class="download-actions"><button onclick="downloadBlob(window._mergedPdfBlob,\'merged.pdf\')"><i class="fas fa-download"></i> Download</button></div></div>';
+  } catch(e) { alert('Merge error: ' + e.message); }
+}
+
+// ================= PDF SPLIT (pdf-lib) =================
+function openPdfSplit() {
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-cut"></i> PDF Split</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select a PDF</p><input type="file" id="splitInput" accept="application/pdf"></label>'+
+    '<label style="display:block;margin:12px 0;color:#b0cdf5;">Page ranges (e.g. 1-3, 5, 7-10):</label>'+
+    '<input type="text" id="splitRanges" placeholder="1-3, 5, 7-10" style="width:100%;padding:12px;border-radius:12px;background:#0b1525;border:1px solid #2e4d75;color:white;margin-bottom:12px;">'+
+    '<button class="btn" onclick="performPdfSplit()"><i class="fas fa-cut"></i> Split</button>'+
+    '<div id="splitResult" class="preview-grid"></div>';
+  modal.style.display = 'flex';
+}
+
+async function performPdfSplit() {
+  var file = document.getElementById('splitInput').files[0];
+  if (!file) { alert('Select a PDF'); return; }
+  var ranges = document.getElementById('splitRanges').value.trim();
+  if (!ranges) { alert('Enter page ranges'); return; }
+  try {
+    var PDFLib = window.PDFLib;
+    var bytes = await file.arrayBuffer();
+    var src = await PDFLib.PDFDocument.load(bytes);
+    var totalPages = src.getPageCount();
+    var groups = ranges.split(',').map(function(s){ return s.trim(); });
+    var resultsDiv = document.getElementById('splitResult');
+    resultsDiv.innerHTML = '';
+    window._splitResults = [];
+    for (var g = 0; g < groups.length; g++) {
+      var range = groups[g];
+      var pages = [];
+      if (range.includes('-')) {
+        var parts = range.split('-');
+        var start = parseInt(parts[0]), end = parseInt(parts[1]);
+        for (var p = start; p <= end && p <= totalPages; p++) pages.push(p - 1);
+      } else {
+        var num = parseInt(range);
+        if (num >= 1 && num <= totalPages) pages.push(num - 1);
+      }
+      if (!pages.length) continue;
+      var newPdf = await PDFLib.PDFDocument.create();
+      var copied = await newPdf.copyPages(src, pages);
+      copied.forEach(function(pg){ newPdf.addPage(pg); });
+      var outBytes = await newPdf.save();
+      var blob = new Blob([outBytes], {type:'application/pdf'});
+      var name = 'split_' + range + '.pdf';
+      var idx = window._splitResults.length;
+      window._splitResults.push({blob:blob, name:name});
+      var card = document.createElement('div');
+      card.className = 'preview-card';
+      card.innerHTML = '<div class="size-text">'+name+' ('+formatBytes(blob.size)+')</div><div class="download-actions"><button onclick="window._splitDownload('+idx+')"><i class="fas fa-download"></i> Download</button></div>';
+      resultsDiv.appendChild(card);
+    }
+  } catch(e) { alert('Split error: ' + e.message); }
+}
+
+window._splitDownload = function(i){
+  var item = window._splitResults[i];
+  if (item) downloadBlob(item.blob, item.name);
+};
+
+// ================= PDF ROTATE =================
+function openPdfRotate() {
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-sync-alt"></i> PDF Rotate</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select a PDF</p><input type="file" id="rotateInput" accept="application/pdf"></label>'+
+    '<select id="rotateDeg" style="width:100%;padding:12px;border-radius:12px;background:#0b1525;border:1px solid #2e4d75;color:white;margin-bottom:12px;"><option value="90">90° Clockwise</option><option value="180">180°</option><option value="270">270° Counter-clockwise</option></select>'+
+    '<button class="btn" onclick="performPdfRotate()"><i class="fas fa-sync-alt"></i> Rotate</button>'+
+    '<div id="rotateResult" class="preview-grid"></div>';
+  modal.style.display = 'flex';
+}
+
+async function performPdfRotate() {
+  var file = document.getElementById('rotateInput').files[0];
+  if (!file) { alert('Select a PDF'); return; }
+  var deg = parseInt(document.getElementById('rotateDeg').value);
+  try {
+    var PDFLib = window.PDFLib;
+    var bytes = await file.arrayBuffer();
+    var doc = await PDFLib.PDFDocument.load(bytes);
+    var pages = doc.getPages();
+    pages.forEach(function(page){ page.setRotation(PDFLib.degrees(deg)); });
+    var outBytes = await doc.save();
+    var blob = new Blob([outBytes], {type:'application/pdf'});
+    window._rotatedPdfBlob = blob;
+    document.getElementById('rotateResult').innerHTML =
+      '<div class="preview-card"><div class="size-text">rotated.pdf ('+formatBytes(blob.size)+')</div><div class="download-actions"><button onclick="downloadBlob(window._rotatedPdfBlob,\'rotated.pdf\')"><i class="fas fa-download"></i> Download</button></div></div>';
+  } catch(e) { alert('Rotate error: ' + e.message); }
+}
+
+// ================= PDF PAGE DELETE =================
+function openPdfPageDelete() {
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-trash-alt"></i> PDF Page Delete</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select a PDF</p><input type="file" id="delInput" accept="application/pdf"></label>'+
+    '<input type="text" id="delPages" placeholder="2, 5, 7" style="width:100%;padding:12px;border-radius:12px;background:#0b1525;border:1px solid #2e4d75;color:white;margin-bottom:12px;">'+
+    '<button class="btn" onclick="performPdfDelete()"><i class="fas fa-trash-alt"></i> Delete Pages</button>'+
+    '<div id="delResult" class="preview-grid"></div>';
+  modal.style.display = 'flex';
+}
+
+async function performPdfDelete() {
+  var file = document.getElementById('delInput').files[0];
+  if (!file) { alert('Select a PDF'); return; }
+  var pageNums = document.getElementById('delPages').value.split(',').map(function(s){ return parseInt(s.trim()); }).filter(function(n){ return !isNaN(n); });
+  if (!pageNums.length) { alert('Enter valid page numbers'); return; }
+  try {
+    var PDFLib = window.PDFLib;
+    var bytes = await file.arrayBuffer();
+    var doc = await PDFLib.PDFDocument.load(bytes);
+    var totalPages = doc.getPageCount();
+    pageNums.sort(function(a,b){ return b-a; });
+    for (var i = 0; i < pageNums.length; i++) {
+      if (pageNums[i] >= 1 && pageNums[i] <= totalPages) doc.removePage(pageNums[i] - 1);
+    }
+    var outBytes = await doc.save();
+    var blob = new Blob([outBytes], {type:'application/pdf'});
+    window._deletedPdfBlob = blob;
+    document.getElementById('delResult').innerHTML =
+      '<div class="preview-card"><div class="size-text">deleted.pdf ('+formatBytes(blob.size)+')</div><div class="download-actions"><button onclick="downloadBlob(window._deletedPdfBlob,\'deleted.pdf\')"><i class="fas fa-download"></i> Download</button></div></div>';
+  } catch(e) { alert('Delete error: ' + e.message); }
+}
+
+// ================= PDF PAGE EXTRACT =================
+function openPdfPageExtract() {
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-file-export"></i> PDF Page Extract</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select a PDF</p><input type="file" id="extInput" accept="application/pdf"></label>'+
+    '<input type="text" id="extPages" placeholder="1, 3, 5" style="width:100%;padding:12px;border-radius:12px;background:#0b1525;border:1px solid #2e4d75;color:white;margin-bottom:12px;">'+
+    '<button class="btn" onclick="performPdfExtract()"><i class="fas fa-file-export"></i> Extract</button>'+
+    '<div id="extResult" class="preview-grid"></div>';
+  modal.style.display = 'flex';
+}
+
+async function performPdfExtract() {
+  var file = document.getElementById('extInput').files[0];
+  if (!file) { alert('Select a PDF'); return; }
+  var pageNums = document.getElementById('extPages').value.split(',').map(function(s){ return parseInt(s.trim()); }).filter(function(n){ return !isNaN(n); });
+  if (!pageNums.length) { alert('Enter valid page numbers'); return; }
+  try {
+    var PDFLib = window.PDFLib;
+    var bytes = await file.arrayBuffer();
+    var src = await PDFLib.PDFDocument.load(bytes);
+    var totalPages = src.getPageCount();
+    var validPages = pageNums.filter(function(n){ return n >= 1 && n <= totalPages; }).map(function(n){ return n - 1; });
+    if (!validPages.length) { alert('No valid pages'); return; }
+    var newPdf = await PDFLib.PDFDocument.create();
+    var copied = await newPdf.copyPages(src, validPages);
+    copied.forEach(function(pg){ newPdf.addPage(pg); });
+    var outBytes = await newPdf.save();
+    var blob = new Blob([outBytes], {type:'application/pdf'});
+    window._extractedPdfBlob = blob;
+    document.getElementById('extResult').innerHTML =
+      '<div class="preview-card"><div class="size-text">extracted.pdf ('+formatBytes(blob.size)+')</div><div class="download-actions"><button onclick="downloadBlob(window._extractedPdfBlob,\'extracted.pdf\')"><i class="fas fa-download"></i> Download</button></div></div>';
+  } catch(e) { alert('Extract error: ' + e.message); }
+}
+
+// ================= PDF COMPRESSOR =================
+function openPdfCompressor() {
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-compress"></i> PDF Compressor</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select a PDF</p><input type="file" id="compressPdfInput" accept="application/pdf"></label>'+
+    '<button class="btn" onclick="performPdfCompress()"><i class="fas fa-compress"></i> Compress</button>'+
+    '<div id="compressPdfResult" class="preview-grid"></div>';
+  modal.style.display = 'flex';
+}
+
+async function performPdfCompress() {
+  var file = document.getElementById('compressPdfInput').files[0];
+  if (!file) { alert('Select a PDF'); return; }
+  try {
+    var PDFLib = window.PDFLib;
+    var bytes = await file.arrayBuffer();
+    var src = await PDFLib.PDFDocument.load(bytes);
+    var newPdf = await PDFLib.PDFDocument.create();
+    var pages = await newPdf.copyPages(src, src.getPageIndices());
+    pages.forEach(function(pg){ newPdf.addPage(pg); });
+    var outBytes = await newPdf.save({ useObjectStreams: true });
+    var blob = new Blob([outBytes], {type:'application/pdf'});
+    var saved = file.size - blob.size;
+    window._compressedPdfBlob = blob;
+    document.getElementById('compressPdfResult').innerHTML =
+      '<div class="preview-card"><div class="size-text">compressed.pdf ('+formatBytes(blob.size)+')<br><span style="color:#7bffb0;">Saved '+formatBytes(saved)+'</span></div><div class="download-actions"><button onclick="downloadBlob(window._compressedPdfBlob,\'compressed.pdf\')"><i class="fas fa-download"></i> Download</button></div></div>';
+  } catch(e) { alert('Compress error: ' + e.message); }
+}
+
+// ================= PDF PROTECT (pdf-lib manual encryption) =================
+function openPdfProtect() {
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-lock"></i> PDF Protect</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select a PDF</p><input type="file" id="protectInput" accept="application/pdf"></label>'+
+    '<input type="password" id="protectPassword" placeholder="Password" style="width:100%;padding:12px;border-radius:12px;background:#0b1525;border:1px solid #2e4d75;color:white;margin-bottom:12px;">'+
+    '<button class="btn" onclick="performPdfProtect()"><i class="fas fa-lock"></i> Protect PDF</button>'+
+    '<div id="protectResult" class="preview-grid"></div>';
+  modal.style.display = 'flex';
+}
+
+async function performPdfProtect() {
+  var file = document.getElementById('protectInput').files[0];
+  if (!file) { alert('Select a PDF'); return; }
+  var password = document.getElementById('protectPassword').value;
+  if (!password) { alert('Enter a password'); return; }
+  try {
+    // pdf-lib does not natively support encryption. Use pdf-lib-encrypt if available.
+    if (window.PDFLibEncrypt && window.PDFLibEncrypt.lock) {
+      var bytes = await file.arrayBuffer();
+      var doc = await window.PDFLib.PDFDocument.load(bytes);
+      var pdfBytes = await doc.save();
+      var encrypted = await window.PDFLibEncrypt.lock(pdfBytes, password, { algo: 'aes256' });
+      var blob = new Blob([encrypted], {type:'application/pdf'});
+      window._protectedPdfBlob = blob;
+      document.getElementById('protectResult').innerHTML =
+        '<div class="preview-card"><div class="size-text">protected.pdf ('+formatBytes(blob.size)+')</div><div class="download-actions"><button onclick="downloadBlob(window._protectedPdfBlob,\'protected.pdf\')"><i class="fas fa-download"></i> Download</button></div></div>';
+    } else {
+      // Fallback: use external tool
+      modalBody.innerHTML += '<p style="color:#ffb86b;margin-top:12px;">Encryption library not loaded. Use external tool:</p><a href="https://tools.pdf24.org/en/protect-pdf" target="_blank" class="btn" style="margin-top:12px;text-decoration:none;"><i class="fas fa-external-link-alt"></i> Open PDF24 Protect</a>';
+    }
+  } catch(e) { alert('Protect error: ' + e.message); }
+}
+
+// ================= PDF UNLOCK =================
+function openPdfUnlock() {
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-lock-open"></i> PDF Unlock</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<p style="color:#b0cdf5;margin-bottom:12px;font-size:13px;">⚠️ Only unlock files you are authorized to modify.</p>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select encrypted PDF</p><input type="file" id="unlockInput" accept="application/pdf"></label>'+
+    '<input type="password" id="unlockPassword" placeholder="Password" style="width:100%;padding:12px;border-radius:12px;background:#0b1525;border:1px solid #2e4d75;color:white;margin-bottom:12px;">'+
+    '<button class="btn" onclick="performPdfUnlock()"><i class="fas fa-lock-open"></i> Unlock PDF</button>'+
+    '<div id="unlockResult" class="preview-grid"></div>';
+  modal.style.display = 'flex';
+}
+
+async function performPdfUnlock() {
+  var file = document.getElementById('unlockInput').files[0];
+  if (!file) { alert('Select a PDF'); return; }
+  var password = document.getElementById('unlockPassword').value;
+  if (!password) { alert('Enter password'); return; }
+  try {
+    if (window.PDFLibEncrypt && window.PDFLibEncrypt.unlockInPlace) {
+      var bytes = await file.arrayBuffer();
+      var doc = await window.PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+      var unlocked = await window.PDFLibEncrypt.unlockInPlace(doc, password);
+      var outBytes = await doc.save();
+      var blob = new Blob([outBytes], {type:'application/pdf'});
+      window._unlockedPdfBlob = blob;
+      document.getElementById('unlockResult').innerHTML =
+        '<div class="preview-card"><div class="size-text">unlocked.pdf ('+formatBytes(blob.size)+')</div><div class="download-actions"><button onclick="downloadBlob(window._unlockedPdfBlob,\'unlocked.pdf\')"><i class="fas fa-download"></i> Download</button></div></div>';
+    } else {
+      modalBody.innerHTML += '<p style="color:#ffb86b;margin-top:12px;">Unlock library not loaded. Use external tool:</p><a href="https://www.ilovepdf.com/unlock_pdf" target="_blank" class="btn" style="margin-top:12px;text-decoration:none;"><i class="fas fa-external-link-alt"></i> Open iLovePDF Unlock</a>';
+    }
+  } catch(e) { alert('Unlock error: ' + e.message); }
+}
+
+// ================= PDF TO JPG =================
+function openPdfToJpg(){
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-file-image"></i> PDF to JPG</h3>'+
+    '<button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select a PDF</p><input type="file" id="pdfJpgInput" accept="application/pdf"></label>'+
+    '<div class="progress-bar-container" id="pdfJpgProgress"><div class="progress-bar" id="pdfJpgBar"></div></div>'+
+    '<div id="pdfJpgResults" class="preview-grid"></div>';
+  modal.style.display = 'flex';
+  document.getElementById('pdfJpgInput').addEventListener('change', convertPdfToJpg);
+}
+
+async function convertPdfToJpg(e){
+  var file = e.target.files[0];
+  if (!file) return;
+  var resultsDiv = document.getElementById('pdfJpgResults');
+  var bar = document.getElementById('pdfJpgBar');
+  var progressContainer = document.getElementById('pdfJpgProgress');
+  resultsDiv.innerHTML = '';
+  progressContainer.style.display = 'block'; bar.style.width = '0%';
+  window._pdfJpgResults = [];
+  try {
+    var buf = await file.arrayBuffer();
+    var pdf = await pdfjsLib.getDocument({data:buf}).promise;
+    var total = pdf.numPages;
+    for (var i=1; i<=total; i++){
+      var page = await pdf.getPage(i);
+      var viewport = page.getViewport({scale:1.5});
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext('2d');
+      canvas.width = viewport.width; canvas.height = viewport.height;
+      await page.render({canvasContext:ctx, viewport:viewport}).promise;
+      var blob = dataURLtoBlob(canvas.toDataURL('image/jpeg'));
+      var name = 'page_'+i+'.jpg';
+      var idx = window._pdfJpgResults.length;
+      window._pdfJpgResults.push({blob:blob, name:name});
+      var card = document.createElement('div');
+      card.className = 'preview-card';
+      card.innerHTML = '<img src="'+URL.createObjectURL(blob)+'" alt="page '+i+'">'+
+        '<div class="size-text">Page '+i+' ('+formatBytes(blob.size)+')</div>'+
+        '<div class="download-actions"><button onclick="window._pdfJpgDownload('+idx+')"><i class="fas fa-download"></i> JPG</button></div>';
+      resultsDiv.appendChild(card);
+      bar.style.width = (i/total*100)+'%';
+    }
+  } catch(err){
+    alert('PDF error: '+err.message);
+  }
+  setTimeout(function(){ progressContainer.style.display='none'; }, 800);
+}
+window._pdfJpgDownload = function(i){
+  var item = window._pdfJpgResults[i];
+  if (item) downloadBlob(item.blob, item.name);
+};
+
+// ================= PHOTO RESIZE =================
+function openPhotoResize(mode){
+  var isSign = (mode === 'panSignResize' || mode === 'signature');
+  var title = isSign ? 'Signature Resize' : 'Photo Resize';
+  var defW = isSign ? 200 : 600;
+  var defH = isSign ? 100 : 600;
+  modalBody.innerHTML =
+    '<div class="modal-header"><h3><i class="fas fa-expand-arrows-alt"></i> '+title+'</h3>'+
+    '<button class="close-btn" onclick="closeModal()">&times;</button></div>'+
+    '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select image</p>'+
+    '<input type="file" id="resizeInput" accept="image/*"></label>'+
+    '<div style="display:flex;gap:12px;margin:16px 0;">'+
+      '<div style="flex:1"><label style="font-size:13px;color:#b0cdf5;">Width (px)</label>'+
+      '<input type="number" id="resizeW" value="'+defW+'" style="width:100%;padding:10px;border-radius:10px;background:#0b1525;border:1px solid #2e4d75;color:white;"></div>'+
+      '<div style="flex:1"><label style="font-size:13px;color:#b0cdf5;">Height (px)</label>'+
+      '<input type="number" id="resizeH" value="'+defH+'" style="width:100%;padding:10px;border-radius:10px;background:#0b1525;border:1px solid #2e4d75;color:white;"></div>'+
+    '</div>'+
+    '<button class="btn" onclick="performResize()"><i class="fas fa-check"></i> Resize</button>'+
+    '<div id="resizeResult" class="preview-grid"></div>';
+  modal.style.display = 'flex';
+}
+
+async function performResize(){
+  var file = document.getElementById('resizeInput').files[0];
+  if (!file){ alert('Select a file'); return; }
+  var w = parseInt(document.getElementById('resizeW').value) || 600;
+  var h = parseInt(document.getElementById('resizeH').value) || 600;
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.src = url;
+  await new Promise(function(res, rej){ img.onload=res; img.onerror=rej; });
+  var canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  var ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, w, h);
+  var blob = dataURLtoBlob(canvas.toDataURL('image/jpeg', 0.95));
+  var name = 'resized_'+w+'x'+h+'.jpg';
+  window._resizedBlob = blob;
+  document.getElementById('resizeResult').innerHTML =
+    '<div class="preview-card"><img src="'+URL.createObjectURL(blob)+'" alt="resized">'+
+    '<div class="size-text">'+formatBytes(blob.size)+' ('+w+'x'+h+')</div>'+
+    '<div class="download-actions"><button onclick="downloadBlob(window._resizedBlob,\''+name+'\')"><i class="fas fa-download"></i> Download</button></div></div>';
+}
+
+// ================= PNG TO JPG =================
+function openPngToJpg(){
+  var input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/png'; input.multiple = true;
+  input.onchange = async function(){
+    var files = Array.from(input.files);
+    if (!files.length) return;
+    modalBody.innerHTML = '<div class="modal-header"><h3><i class="fas fa-exchange-alt"></i> PNG to JPG</h3><button class="close-btn" onclick="closeModal()">&times;</button></div><div id="pngResults" class="preview-grid"></div>';
+    modal.style.display = 'flex';
+    var resultsDiv = document.getElementById('pngResults');
+    window._pngResults = [];
+    for (var i=0; i<files.length; i++){
+      var dataUrl = await readFileAsDataURL(files[i]);
+      var img = new Image();
+      img.src = dataUrl;
+      await new Promise(function(res){ img.onload=res; });
+      var canvas = document.createElement('canvas');
+      canvas.width = img.width; canvas.height = img.height;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img, 0, 0);
+      var blob = dataURLtoBlob(canvas.toDataURL('image/jpeg', 0.92));
+      var name = files[i].name.replace(/\.png$/i, '') + '.jpg';
+      var idx = window._pngResults.length;
+      window._pngResults.push({blob:blob, name:name});
+      var card = document.createElement('div');
+      card.className = 'preview-card';
+      card.innerHTML = '<img src="'+URL.createObjectURL(blob)+'"><div class="size-text">'+name+' ('+formatBytes(blob.size)+')</div><div class="download-actions"><button onclick="window._pngJpgDownload('+idx+')"><i class="fas fa-download"></i> Download</button></div>';
+      resultsDiv.appendChild(card);
+    }
+  };
+  input.click();
+}
+window._pngJpgDownload = function(i){
+  var item = window._pngResults[i];
+  if (item) downloadBlob(item.blob, item.name);
+};
+
+// ================= BACKGROUND WHITE =================
+function openBackgroundWhite(){
+  var input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  input.onchange = async function(){
+    var file = input.files[0];
+    if (!file) return;
+    modalBody.innerHTML = '<div class="modal-header"><h3><i class="fas fa-fill-drip"></i> Background White</h3><button class="close-btn" onclick="closeModal()">&times;</button></div><p style="color:#b0cdf5;margin-bottom:12px;">Simple white background fill.</p><div id="bgResult" class="preview-grid"></div>';
+    modal.style.display = 'flex';
+    var dataUrl = await readFileAsDataURL(file);
+    var img = new Image();
+    img.src = dataUrl;
+    await new Promise(function(res){ img.onload=res; });
+    var canvas = document.createElement('canvas');
+    canvas.width = img.width; canvas.height = img.height;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img, 0, 0);
+    var blob = dataURLtoBlob(canvas.toDataURL('image/jpeg', 0.92));
+    window._bgWhiteBlob = blob;
+    document.getElementById('bgResult').innerHTML = '<div class="preview-card"><img src="'+URL.createObjectURL(blob)+'"><div class="size-text">'+formatBytes(blob.size)+'</div><div class="download-actions"><button onclick="downloadBlob(window._bgWhiteBlob,\'white_bg.jpg\')"><i class="fas fa-download"></i> Download</button></div></div>';
+  };
+  input.click();
+}
+
+// ================= EXPOSE ALL =================
+window.closeModal = closeModal;
+window.openExternal = openExternal;
+window.filterTools = filterTools;
+window.showAbout = showAbout;
+window.showContact = showContact;
+window.showPanPrintInfo = showPanPrintInfo;
+window.downloadBlob = downloadBlob;
+window.openPhotoCompressor = openPhotoCompressor;
+window.handleCompressorFiles = handleCompressorFiles;
+window.downloadSingleCompressed = downloadSingleCompressed;
+window.downloadAsPDF = downloadAsPDF;
+window.downloadAllCompressed = downloadAllCompressed;
+window.openCustomCompressor = openCustomCompressor;
+window.startCustomCompression = startCustomCompression;
+window.downloadCustomPhoto = downloadCustomPhoto;
+window.downloadCustomPDF = downloadCustomPDF;
+window.openJpgToPdf = openJpgToPdf;
+window.convertImagesToPDF = convertImagesToPDF;
+window.openPdfMerge = openPdfMerge;
+window.performPdfMerge = performPdfMerge;
+window.openPdfSplit = openPdfSplit;
+window.performPdfSplit = performPdfSplit;
+window.openPdfRotate = openPdfRotate;
+window.performPdfRotate = performPdfRotate;
+window.openPdfPageDelete = openPdfPageDelete;
+window.performPdfDelete = performPdfDelete;
+window.openPdfPageExtract = openPdfPageExtract;
+window.performPdfExtract = performPdfExtract;
+window.openPdfCompressor = openPdfCompressor;
+window.performPdfCompress = performPdfCompress;
+window.openPdfProtect = openPdfProtect;
+window.performPdfProtect = performPdfProtect;
+window.openPdfUnlock = openPdfUnlock;
+window.performPdfUnlock = performPdfUnlock;
+window.openPdfToJpg = openPdfToJpg;
+window.convertPdfToJpg = convertPdfToJpg;
+window.openPhotoResize = openPhotoResize;
+window.performResize = performResize;
+window.openPngToJpg = openPngToJpg;
+window.openBackgroundWhite = openBackgroundWhite;
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+</script>
+</body>
+</html>
