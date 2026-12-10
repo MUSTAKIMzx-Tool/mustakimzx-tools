@@ -9,6 +9,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <!-- HEAVY LIBRARY: pdf-lib for PDF manipulation -->
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<!-- NEW LIBRARY: PDF Encryption for Protect Tool -->
+<script src="https://cdn.jsdelivr.net/npm/@pdfsmaller/pdf-encrypt@1.2.0/dist/pdf-encrypt.umd.js"></script>
 <!-- FileSaver.js for reliable download on Android Chrome -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 <style>
@@ -698,13 +700,13 @@ async function performPdfCompress() {
   } catch(e) { alert('Compress error: ' + e.message); }
 }
 
-// ================= PDF PROTECT (pdf-lib manual encryption) =================
+// ================= PDF PROTECT (UPDATED WITH REAL ENCRYPTION) =================
 function openPdfProtect() {
   modalBody.innerHTML =
     '<div class="modal-header"><h3><i class="fas fa-lock"></i> PDF Protect</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>'+
     '<label class="file-input-label"><i class="fas fa-cloud-upload-alt"></i><p>Select a PDF</p><input type="file" id="protectInput" accept="application/pdf"></label>'+
     '<input type="password" id="protectPassword" placeholder="Password" style="width:100%;padding:12px;border-radius:12px;background:#0b1525;border:1px solid #2e4d75;color:white;margin-bottom:12px;">'+
-    '<button class="btn" onclick="performPdfProtect()"><i class="fas fa-lock"></i> Protect PDF</button>'+
+    '<button class="btn" id="protectBtn" onclick="performPdfProtect()"><i class="fas fa-lock"></i> Protect PDF</button>'+
     '<div id="protectResult" class="preview-grid"></div>';
   modal.style.display = 'flex';
 }
@@ -713,23 +715,46 @@ async function performPdfProtect() {
   var file = document.getElementById('protectInput').files[0];
   if (!file) { alert('Select a PDF'); return; }
   var password = document.getElementById('protectPassword').value;
-  if (!password) { alert('Enter a password'); return; }
+  if (!password || password.length < 4) { alert('Enter a password (min 4 characters)'); return; }
+  
+  var btn = document.getElementById('protectBtn');
+  var originalText = btn.innerHTML;
+  btn.innerHTML = 'Processing...';
+  btn.disabled = true;
+
   try {
-    // pdf-lib does not natively support encryption. Use pdf-lib-encrypt if available.
-    if (window.PDFLibEncrypt && window.PDFLibEncrypt.lock) {
-      var bytes = await file.arrayBuffer();
-      var doc = await window.PDFLib.PDFDocument.load(bytes);
-      var pdfBytes = await doc.save();
-      var encrypted = await window.PDFLibEncrypt.lock(pdfBytes, password, { algo: 'aes256' });
-      var blob = new Blob([encrypted], {type:'application/pdf'});
-      window._protectedPdfBlob = blob;
-      document.getElementById('protectResult').innerHTML =
-        '<div class="preview-card"><div class="size-text">protected.pdf ('+formatBytes(blob.size)+')</div><div class="download-actions"><button onclick="downloadBlob(window._protectedPdfBlob,\'protected.pdf\')"><i class="fas fa-download"></i> Download</button></div></div>';
-    } else {
-      // Fallback: use external tool
-      modalBody.innerHTML += '<p style="color:#ffb86b;margin-top:12px;">Encryption library not loaded. Use external tool:</p><a href="https://tools.pdf24.org/en/protect-pdf" target="_blank" class="btn" style="margin-top:12px;text-decoration:none;"><i class="fas fa-external-link-alt"></i> Open PDF24 Protect</a>';
+    // Check if library is loaded
+    if (typeof PDFEncrypt === 'undefined') {
+      throw new Error("Encryption library load nahi hui. Internet check karein.");
     }
-  } catch(e) { alert('Protect error: ' + e.message); }
+
+    var bytes = await file.arrayBuffer();
+    var pdfBytes = new Uint8Array(bytes);
+
+    // RC4 algorithm use karein
+    var encryptedBytes = await PDFEncrypt.encryptPDF(pdfBytes, password, {
+      ownerPassword: password,
+      algorithm: 'RC4', 
+      allowPrinting: true,
+      allowModifying: false,
+      allowCopying: false
+    });
+
+    var blob = new Blob([encryptedBytes], {type:'application/pdf'});
+    window._protectedPdfBlob = blob;
+    
+    // Auto download
+    downloadBlob(blob, 'protected.pdf');
+
+    document.getElementById('protectResult').innerHTML =
+      '<div class="preview-card"><div class="size-text">protected.pdf ('+formatBytes(blob.size)+')<br><span style="color:#7bffb0;">✓ Successfully Encrypted</span></div><div class="download-actions"><button onclick="downloadBlob(window._protectedPdfBlob,\'protected.pdf\')"><i class="fas fa-download"></i> Download Again</button></div></div>';
+      
+  } catch(e) { 
+    alert('Protect error: ' + e.message); 
+  } finally {
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+  }
 }
 
 // ================= PDF UNLOCK =================
